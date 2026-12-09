@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Лёгкость</title>
+<meta name="theme-color" content="#f8efec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Лёгкость">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, quiet, like a page of a personal diary
+   IDEA: a powdery diary page where each part of the day is a petal that opens
+   PICTURE: a pastel flower whose petals open with each ticked exercise
+   COLOUR and TYPE: powder pink ground, rose, lavender, sage, peach; Nunito + Marck Script for the handwritten title
+   LAYOUT: one narrow phone column: title, flower, day strip, four checklist cards, habits, 28-day dots */
+:root{color-scheme:light dark;--bg:light-dark(#f8efec,#2a2226);--card:light-dark(#fffaf8,#352b30);--ink:light-dark(#4b3d44,#f3e7ea);--soft:light-dark(#8f7a83,#bfaab2);--line:light-dark(#ecdcd8,#4a3c42);--rose:light-dark(#e9c3c6,#8e5f68);--lav:light-dark(#d8cfea,#675c80);--sage:light-dark(#cbdcc8,#56705a);--peach:light-dark(#f3d3c0,#8a6150);--acc:light-dark(#b97d8b,#e0a7b4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 48px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.small{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{font:400 40px/1.05 'Marck Script',cursive;margin:0;color:var(--acc)}
+.today{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:40px}
+.sub{margin:4px 0 14px}
+.cups{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:24px;padding:14px 16px 14px 10px;box-shadow:0 6px 20px -12px rgba(120,70,80,.35)}
+.cups svg{width:150px;height:150px;display:block}
+.pet{transition:transform .45s ease}
+.leg{display:grid;gap:7px;font-size:14px}
+.leg div{display:flex;align-items:center;gap:8px}
+.leg i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.leg span{margin-left:auto;color:var(--soft);font-variant-numeric:tabular-nums}
+@media(max-width:360px){.cups{grid-template-columns:1fr;justify-items:center}.leg{width:100%}}
+.total{text-align:center;margin:10px 0 0;font-size:14px;color:var(--soft)}
+.total strong{font-size:22px;color:var(--ink)}
+</style>
+<header><h1>Лёгкость</h1><button class="today" id="goToday">Сегодня</button></header>
+<p class="sub small" id="sub"></p>
+<section class="cups" id="cups" aria-label="Выполнено за день"></section>
+<p class="total" id="total"></p>
+
+<style>
+.weeks{display:flex;gap:6px;margin:18px 0 8px}
+.weeks button{flex:1;border:0;border-radius:14px;padding:9px 4px;background:transparent;font-weight:600;color:var(--soft);min-height:44px}
+.weeks button.on{background:var(--rose);color:var(--ink)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.days button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:6px 0;min-height:54px;line-height:1.15}
+.days button span{display:block;font-size:12px;color:var(--soft)}
+.days button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.days button.done{background:var(--sage)}
+.days button.is-today span{color:var(--acc);font-weight:800}
+.focus{margin:12px 0 4px;padding:10px 14px;border-radius:16px;background:var(--lav);font-size:14px}
+</style>
+<nav class="weeks" id="weeks" aria-label="Неделя"></nav>
+<nav class="days" id="days" aria-label="День"></nav>
+<p class="focus" id="focus"></p>
+
+<style>
+.slot{background:var(--card);border-radius:22px;margin-top:14px;padding:14px 14px 6px;border-top:6px solid var(--c)}
+.slot h2{font-size:19px;margin:0 0 2px;font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.slot h2 small{font-weight:600;font-size:13px;color:var(--soft);white-space:nowrap}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) 36px;align-items:start;border-top:1px solid var(--line);padding:6px 0}
+.item:first-of-type{border-top:0}
+.chk{width:44px;height:44px;border:0;background:none;padding:8px;display:grid;place-items:center}
+.chk i{width:26px;height:26px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;transition:background .2s}
+.item.on .chk i{background:var(--c)}
+.item.on .chk i::after{content:'';width:10px;height:6px;border:solid var(--ink);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+.txt{padding:9px 0 4px;cursor:pointer}
+.txt b{font-weight:600}
+.item.on .txt b{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--c)}
+.txt .dose{font-size:13px;color:var(--soft);display:block}
+.how{grid-column:2/4;font-size:14px;color:var(--soft);margin:0 0 6px;display:none}
+.item.open .how{display:block}
+.more{width:36px;height:44px;border:0;background:none;color:var(--soft);font-size:20px}
+.item.open .more{transform:rotate(45deg)}
+.opt{font-size:12px;color:var(--soft);font-style:italic}
+</style>
+<main id="slots"></main>
+
+<style>
+.box{background:var(--card);border-radius:22px;margin-top:14px;padding:14px}
+.box h2{font-size:17px;margin:0 0 8px;font-weight:800}
+.puff{display:flex;gap:6px}
+.puff button{flex:1;border:1px solid var(--line);background:none;border-radius:14px;min-height:44px;font-size:14px}
+.puff button.on{background:var(--peach);border-color:var(--peach)}
+.dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:4px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--line);display:block}
+.dots i.p1{background:var(--rose)}.dots i.p2{background:var(--acc)}
+.dots i.cur{outline:2px solid var(--ink);outline-offset:1px}
+.reset{margin-top:14px;border:0;background:none;color:var(--soft);font-size:13px;text-decoration:underline;min-height:44px}
+</style>
+<section class="box" id="habits"></section>
+<section class="box"><h2>Отёки утром</h2><div class="puff" id="puff"></div><p class="small" style="margin:8px 0 0">Отмечайте каждый день: через пару недель станет видно, после чего отёки сильнее.</p></section>
+<section class="box"><h2>Вся программа, 28 дней</h2><div class="dots" id="dots"></div><p class="small" style="margin:8px 0 0">Розовый — сделано больше половины, тёмный — день закрыт полностью.</p></section>
+<button class="reset" id="reset">Начать программу заново с сегодняшнего дня</button>
+<p class="small" id="sync" style="margin:0"></p>
+
+</div>
+<script>
+{
+const SLOTS=[
+ {id:'b',name:'Утром в постели',time:'4–5 мин',c:'var(--rose)',items:[
+  {id:'b1',t:'Дыхание животом',d:'1 минута',h:'Ладонь на животе. Вдох носом на 4 счёта, живот поднимается; выдох на 6.'},
+  {id:'b2',t:'Подбородок назад лёжа',d:'10 раз × 3 сек',h:'Мягко вдавите затылок в подушку и подтяните подбородок к горлу, как «двойной подбородок».'},
+  {id:'b3',t:'Повороты головы',d:'по 5 в каждую сторону',h:'Медленно, на выдохе, взгляд скользит вбок.'},
+  {id:'b4',t:'«Открытая книга»',d:'по 6 на сторону',w:2,h:'Лёжа на боку, колени согнуты. Верхняя рука раскрывается назад, взгляд за ней.'},
+  {id:'b5',t:'Кошка–корова',d:'8 раз',w:2,h:'На четвереньках прямо на кровати, волна от таза до головы.'}]},
+ {id:'c',name:'Пока варится кофе',time:'5–6 мин',c:'var(--peach)',items:[
+  {id:'c1',t:'Наклоны головы к плечу',d:'по 5 в каждую сторону',w:2,h:'Плечи опущены, движение на выдохе.'},
+  {id:'c2',t:'Круги плечами и лопатки',d:'10 кругов + 10 сведений',w:2,h:'Круги назад, затем сведение лопаток вниз и назад с задержкой 3 секунды.'},
+  {id:'c3',t:'«Ангел» у стены',d:'8 раз',w:2,h:'Затылок, лопатки и таз у стены или дверцы холодильника. Руки буквой W скользят вверх и вниз.'},
+  {id:'c4',t:'Лимфодренаж лица',d:'2–3 минуты',h:'Руками, по крему, без нажима. Ямки над ключицами → шея вниз → лицо от центра к ушам и за ухом вниз к ключицам.'},
+  {id:'c5',t:'Прохладное умывание',d:'по желанию',opt:1,h:'Умыться прохладной водой. Не при куперозе.'}]},
+ {id:'e',name:'Вечером',time:'7–8 мин',c:'var(--lav)',items:[
+  {id:'e1',t:'Боковая растяжка шеи',d:'30–40 сек на сторону',h:'Одна рука под бедром, другой мягко наклоните голову к плечу.'},
+  {id:'e2',t:'Растяжка «под углом»',d:'30–40 сек на сторону',h:'Как предыдущая, но нос смотрит в подмышку.'},
+  {id:'e3',t:'Грудь в дверном проёме',d:'30–40 сек',w:2,h:'Предплечья на косяках на уровне плеч, шаг вперёд.'},
+  {id:'e4',t:'Самомассаж трапеций',d:'1 мин на сторону',w:2,h:'Пальцами противоположной руки медленно разминайте верх плеча, от шеи к плечу. Переднюю часть шеи не трогайте.'}]},
+ {id:'s',name:'Силовая',time:'10–15 мин',c:'var(--acc)',strength:1,items:[
+  {id:'s1',t:'W-подъёмы лёжа на животе',d:'3 × 12',h:'Руки буквой W, локти у рёбер. Приподнимите руки и грудь, сведите лопатки вниз и назад, задержка 2 секунды.'},
+  {id:'s2',t:'«Пловец»',d:'3 × 10',h:'Лёжа на животе, руки вытянуты вперёд. Приподнимите их и проведите дугой к бёдрам и обратно.'},
+  {id:'s3',t:'Планка на предплечьях',d:'3 × 20–40 сек',h:'Тело одной линией, живот подтянут.'},
+  {id:'s4',t:'Ягодичный мост',d:'3 × 15',h:'Лёжа на спине, поднимайте таз, сжимая ягодицы.'},
+  {id:'s5',t:'«Супермен»',d:'3 × 10, задержка 3 сек',h:'Лёжа на животе, руки буквой Y, приподнимите грудь и руки.'}]},
+ {id:'n',name:'Перед сном в постели',time:'5 мин',c:'var(--sage)',items:[
+  {id:'n1',t:'Лёжа «звёздочкой»',d:'3 минуты',w:2,h:'На спине, колени согнуты, руки раскинуты в стороны ладонями вверх. Плечи с каждым выдохом опускаются к матрасу.'},
+  {id:'n2',t:'Подзатылочные мышцы',d:'1–2 минуты',w:2,h:'Подушечки пальцев под основанием черепа, голова расслабленно лежит на них.'},
+  {id:'n3',t:'Медленное дыхание',d:'1–2 минуты',h:'Вдох на 4, выдох на 6–8 счётов. Голова чуть выше корпуса, сон на спине или на боку.'}]}
+];
+const STRENGTH={1:[],2:[1,4],3:[0,2,4],4:[0,2,4]};
+const FOCUS={1:'Неделя 1: привыкаем. Короткая версия каждого блока и подставка для iPad.',2:'Неделя 2: всё целиком, силовая 2 раза. Меньше соли вечером, перерыв каждые 30 минут.',3:'Неделя 3: силовая 3 раза. Сон на спине, ходьба 30–40 минут.',4:'Неделя 4: силовая 3 раза и +1 подход. В конце — фото в профиль у стены и сравнение с первым днём.'};
+const HABITS=[{id:'h1',t:'Без солёного на ужин'},{id:'h2',t:'Ходьба 30–40 минут'},{id:'h3',t:'Перерывы каждые 30 минут, планшет на уровне глаз'}];
+const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const KEY='posture-app-v1';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.start)S={start:iso(new Date()),checks:{},puff:{}};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const SB_URL='https://sawrcuweutnqwluwczlp.supabase.co',SB_KEY='sb_publishable_EbCRX_0Nwj9gnJ47h3ExBw_On6UL1Tc',SB_ID='egu';
+const setSync=t=>{const el=document.getElementById('sync');if(el)el.textContent=t};
+let pt=0;
+async function push(){try{const r=await fetch(SB_URL+'/rest/v1/progress',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:SB_ID,data:S,updated_at:new Date().toISOString()})});setSync(r.ok?'Отметки сохранены в облаке':'Нет связи с облаком — отметки сохранены на этом устройстве')}catch(e){setSync('Нет связи с облаком — отметки сохранены на этом устройстве')}}
+async function pull(){try{const r=await fetch(SB_URL+'/rest/v1/progress?id=eq.'+SB_ID+'&select=data',{headers:{apikey:SB_KEY}});if(!r.ok)throw 0;const j=await r.json();const rem=j[0]&&j[0].data;if(rem&&rem.start&&(rem.u||0)>(S.u||0)){S=rem;store();if(typeof render==='function')render();setSync('Отметки синхронизированы')}else if(!rem||(S.u||0)>(rem.u||0)){push()}else setSync('Отметки синхронизированы')}catch(e){setSync('Нет связи с облаком — отметки сохранены на этом устройстве')}}
+const save=()=>{S.u=Date.now();store();clearTimeout(pt);pt=setTimeout(push,700)};
+store();
+const todayIdx=()=>Math.max(0,Math.min(27,Math.round((parse(iso(new Date()))-parse(S.start))/864e5)));
+let cur=todayIdx();
+const dateOf=i=>{const d=parse(S.start);d.setDate(d.getDate()+i);return d};
+const slotsFor=i=>{const w=Math.floor(i/7)+1,dw=i%7;return SLOTS.filter(s=>!s.strength||STRENGTH[w].includes(dw)).map(s=>({...s,items:s.items.filter(it=>!it.w||w>=it.w)}))};
+const stat=i=>{let n=0,k=0;slotsFor(i).forEach(s=>s.items.forEach(it=>{if(it.opt)return;n++;if(S.checks[i+':'+it.id])k++}));return{n,k}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SHORT={b:'Утро в постели',c:'Пока варится кофе',e:'Вечер',s:'Силовая',n:'Перед сном'};
+const PET='M100 100C72 74 70 26 100 12C130 26 128 74 100 100Z';
+function flower(pr,st){const n=pr.length;return `<svg viewBox="0 0 200 200" aria-hidden="true">`+pr.map((p,i)=>{const q=p.n?p.k/p.n:0;return `<g transform="rotate(${i*360/n} 100 100)"><path d="${PET}" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><path class="pet" d="${PET}" fill="${p.s.c}" style="transform-origin:100px 100px;transform:scale(${q})"/></g>`}).join('')+`<circle cx="100" cy="100" r="25" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><text x="100" y="106" text-anchor="middle" font-size="17" font-weight="800" fill="var(--ink)">${st.k}/${st.n}</text></svg>`}
+function render(){
+ const w=Math.floor(cur/7)+1,d=dateOf(cur),ti=todayIdx();
+ $('sub').textContent=`День ${cur+1} из 28 · ${WD[d.getDay()]}, ${d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}`;
+ const sl=slotsFor(cur);
+ const pr=sl.map(s=>{const req=s.items.filter(i=>!i.opt);return{s,n:req.length,k:req.filter(i=>S.checks[cur+':'+i.id]).length}});
+ $('cups').innerHTML=flower(pr,stat(cur))+'<div class="leg">'+pr.map(p=>`<div style="--c:${p.s.c}"><i></i>${esc(SHORT[p.s.id])}<span>${p.k}/${p.n}</span></div>`).join('')+'</div>';
+ const st=stat(cur);
+ $('total').innerHTML=st.k===st.n?`<strong>День закрыт</strong> — все ${st.n} упражнений`:`<strong>${st.k}</strong> из ${st.n} упражнений сегодня`;
+ $('weeks').innerHTML=[1,2,3,4].map(n=>`<button data-w="${n}" class="${n===w?'on':''}">Неделя ${n}</button>`).join('');
+ $('days').innerHTML=Array.from({length:7},(_,j)=>{const i=(w-1)*7+j,dd=dateOf(i),s=stat(i);return `<button data-d="${i}" class="${i===cur?'on':''} ${s.k===s.n?'done':''} ${i===ti?'is-today':''}" aria-label="День ${i+1}">${dd.getDate()}<span>${WD[dd.getDay()]}</span></button>`}).join('');
+ $('focus').textContent=FOCUS[w];
+ $('slots').innerHTML=sl.map(s=>`<section class="slot" style="--c:${s.c}"><h2>${esc(s.name)}<small>${esc(s.time)}</small></h2>${s.items.map(it=>`<div class="item ${S.checks[cur+':'+it.id]?'on':''}" data-id="${it.id}"><button class="chk" aria-label="Отметить: ${esc(it.t)}" aria-pressed="${!!S.checks[cur+':'+it.id]}"><i></i></button><div class="txt"><b>${esc(it.t)}</b><span class="dose">${esc(it.d)}${it.opt?' <span class="opt">· не входит в счёт</span>':''}</span></div><button class="more" aria-label="Как делать">+</button><p class="how">${esc(it.h)}</p></div>`).join('')}</section>`).join('');
+ $('habits').innerHTML='<h2>Привычки дня</h2>'+HABITS.map(h=>`<div class="item ${S.checks[cur+':'+h.id]?'on':''}" data-id="${h.id}" style="--c:var(--peach);grid-template-columns:44px minmax(0,1fr)"><button class="chk" aria-label="Отметить: ${esc(h.t)}" aria-pressed="${!!S.checks[cur+':'+h.id]}"><i></i></button><div class="txt"><b>${esc(h.t)}</b></div></div>`).join('');
+ const pv=S.puff[cur];
+ $('puff').innerHTML=['Нет','Немного','Сильно'].map((t,i)=>`<button data-p="${i}" class="${pv===i?'on':''}">${t}</button>`).join('');
+ $('dots').innerHTML=Array.from({length:28},(_,i)=>{const s=stat(i);const c=s.k===s.n?'p2':s.k*2>=s.n?'p1':'';return `<i class="${c} ${i===cur?'cur':''}" title="День ${i+1}"></i>`}).join('');
+}
+function toggle(id){const k=cur+':'+id;if(S.checks[k])delete S.checks[k];else S.checks[k]=1;save();render()}
+document.addEventListener('click',e=>{
+ const t=e.target;
+ const it=t.closest('.item');
+ if(it&&t.closest('.more')){it.classList.toggle('open');return}
+ if(it&&(t.closest('.chk')||t.closest('.txt'))){const open=[...document.querySelectorAll('.item.open')].map(x=>x.dataset.id);toggle(it.dataset.id);open.forEach(id=>document.querySelector(`.item[data-id="${id}"]`)?.classList.add('open'));return}
+ const wb=t.closest('[data-w]');if(wb){cur=(wb.dataset.w-1)*7+Math.min(cur%7,6);render();return}
+ const db=t.closest('[data-d]');if(db){cur=+db.dataset.d;render();return}
+ const pb=t.closest('[data-p]');if(pb){const v=+pb.dataset.p;if(S.puff[cur]===v)delete S.puff[cur];else S.puff[cur]=v;save();render();return}
+ if(t.closest('#goToday')){cur=todayIdx();render();return}
+ const rb=t.closest('#reset');
+ if(rb){if(rb.dataset.arm){S={start:iso(new Date()),checks:{},puff:{}};save();cur=0;delete rb.dataset.arm;rb.textContent='Начать программу заново с сегодняшнего дня';render()}else{rb.dataset.arm=1;rb.textContent='Точно? Все отметки сотрутся. Нажмите ещё раз'}}
+});
+render();
+pull();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+window.addEventListener('online',push);
+}
+</script>
+</body>
+</html>
